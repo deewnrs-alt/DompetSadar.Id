@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka", "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: "Nunito", ui-sans-serif, system-ui, sans-serif;
+    background-color: #FAF9F6;
+    color: #302B3A;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Fredoka", "Nunito", ui-sans-serif, system-ui, sans-serif;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes dompetFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes dompetBounce {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  45% {
+    transform: translateY(-6px) scale(1.02);
+  }
+}
+
+@keyframes dompetBlink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes tasselSway {
+  0%, 100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes coinSpin {
+  0%, 100% {
+    transform: translateY(0px) rotateY(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotateY(180deg);
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-dompet-float {
+  animation: dompetFloat 4.2s ease-in-out infinite;
+}
+
+.animate-dompet-bounce {
+  animation: dompetBounce 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-dompet-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dompetBlink 4.6s ease-in-out infinite;
+}
+
+.animate-tassel-sway {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: tasselSway 3.2s ease-in-out infinite;
+}
+
+.animate-coin-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: coinSpin 3.6s ease-in-out infinite;
+}
+
+.animate-fade-slide-up {
+  animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-dompet-float,
+  .animate-dompet-bounce,
+  .animate-dompet-blink,
+  .animate-tassel-sway,
+  .animate-coin-spin,
+  .animate-fade-slide-up {
+    animation: none !important;
+  }
+}
+
+.reduce-motion .animate-dompet-float,
+.reduce-motion .animate-dompet-bounce,
+.reduce-motion .animate-dompet-blink,
+.reduce-motion .animate-tassel-sway,
+.reduce-motion .animate-coin-spin,
+.reduce-motion .animate-fade-slide-up {
+  animation: none !important;
+}

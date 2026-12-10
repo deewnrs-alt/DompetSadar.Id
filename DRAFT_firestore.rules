@@ -1,0 +1,327 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'displayName', 'email', 'studentStatus', 'cycleType',
+        'financialPeriodLabel', 'onboardingCompleted', 'actualBalance',
+        'nextIncomeDate', 'currency', 'emergencyFundTarget', 'savingsGoalTarget',
+        'dailyBurnFallback', 'notificationsEnabled', 'reducedMotion',
+        'cashflowAlertThresholdDays', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'displayName', 'email', 'studentStatus', 'cycleType',
+        'financialPeriodLabel', 'onboardingCompleted', 'actualBalance',
+        'nextIncomeDate', 'currency', 'emergencyFundTarget', 'savingsGoalTarget',
+        'dailyBurnFallback', 'notificationsEnabled', 'reducedMotion',
+        'cashflowAlertThresholdDays', 'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+      && isValidId(data.ownerId)
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+      && data.studentStatus is string && data.studentStatus.size() <= 80
+      && data.cycleType is string && data.cycleType.size() <= 60
+      && data.financialPeriodLabel is string && data.financialPeriodLabel.size() <= 80
+      && data.onboardingCompleted is bool
+      && data.actualBalance is number && data.actualBalance >= -1000000000 && data.actualBalance <= 100000000000
+      && data.nextIncomeDate is string && data.nextIncomeDate.size() <= 32
+      && data.currency is string && data.currency == 'IDR'
+      && data.emergencyFundTarget is number && data.emergencyFundTarget >= 0 && data.emergencyFundTarget <= 100000000000
+      && data.savingsGoalTarget is number && data.savingsGoalTarget >= 0 && data.savingsGoalTarget <= 100000000000
+      && data.dailyBurnFallback is number && data.dailyBurnFallback >= 0 && data.dailyBurnFallback <= 100000000
+      && data.notificationsEnabled is bool
+      && data.reducedMotion is bool
+      && data.cashflowAlertThresholdDays is number && data.cashflowAlertThresholdDays >= 1 && data.cashflowAlertThresholdDays <= 90
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidIncomeSource(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'name', 'category', 'amount', 'receivedDate',
+        'frequency', 'nextExpectedDate', 'isReceived', 'notes',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'name', 'category', 'amount', 'receivedDate',
+        'frequency', 'nextExpectedDate', 'isReceived', 'notes',
+        'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+      && data.category in ['Uang saku', 'Beasiswa', 'Freelance', 'Magang', 'Lainnya']
+      && data.amount is number && data.amount >= 0 && data.amount <= 100000000000
+      && data.receivedDate is string && data.receivedDate.size() <= 32
+      && data.frequency in ['Mingguan', 'Bulanan', 'Setiap beberapa bulan', 'Tidak tetap', 'Sekali saja']
+      && data.nextExpectedDate is string && data.nextExpectedDate.size() <= 32
+      && data.isReceived is bool
+      && data.notes is string && data.notes.size() <= 300
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidPlannedNeed(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'name', 'category', 'amount', 'dueDate',
+        'status', 'isObligation', 'linkedAllocationId', 'paidTransactionId',
+        'notes', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'name', 'category', 'amount', 'dueDate',
+        'status', 'isObligation', 'linkedAllocationId', 'paidTransactionId',
+        'notes', 'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+      && data.category in [
+        'Kebutuhan rutin', 'UKT', 'Praktikum', 'Buku dan perlengkapan kuliah',
+        'Tugas kelompok', 'Organisasi', 'KKN atau kegiatan akademik lainnya',
+        'Transportasi', 'Lain-lain'
+      ]
+      && data.amount is number && data.amount >= 0 && data.amount <= 100000000000
+      && data.dueDate is string && data.dueDate.size() <= 32
+      && data.status in ['unpaid', 'paid']
+      && data.isObligation is bool
+      && data.linkedAllocationId is string && data.linkedAllocationId.size() <= 128
+      && data.paidTransactionId is string && data.paidTransactionId.size() <= 128
+      && data.notes is string && data.notes.size() <= 300
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidFundAllocation(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'name', 'type', 'allocatedAmount', 'targetAmount',
+        'percentage', 'goalName', 'isProtected', 'color',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'name', 'type', 'allocatedAmount', 'targetAmount',
+        'percentage', 'goalName', 'isProtected', 'color',
+        'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+      && data.type in ['needs', 'education', 'transport', 'savings', 'emergency', 'custom']
+      && data.allocatedAmount is number && data.allocatedAmount >= 0 && data.allocatedAmount <= 100000000000
+      && data.targetAmount is number && data.targetAmount >= 0 && data.targetAmount <= 100000000000
+      && data.percentage is number && data.percentage >= 0 && data.percentage <= 100
+      && data.goalName is string && data.goalName.size() <= 120
+      && data.isProtected is bool
+      && data.color is string && data.color.size() <= 24
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidTransaction(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'type', 'name', 'category', 'amount', 'date',
+        'linkedNeedId', 'linkedSourceId', 'linkedAllocationId',
+        'notes', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'type', 'name', 'category', 'amount', 'date',
+        'linkedNeedId', 'linkedSourceId', 'linkedAllocationId',
+        'notes', 'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+      && data.type in ['income', 'expense']
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+      && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+      && data.amount is number && data.amount > 0 && data.amount <= 100000000000
+      && data.date is string && data.date.size() >= 1 && data.date.size() <= 32
+      && data.linkedNeedId is string && data.linkedNeedId.size() <= 128
+      && data.linkedSourceId is string && data.linkedSourceId.size() <= 128
+      && data.linkedAllocationId is string && data.linkedAllocationId.size() <= 128
+      && data.notes is string && data.notes.size() <= 300
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidScenario(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'scenarioType', 'title', 'category', 'amount',
+        'priority', 'plannedDate', 'delayDays', 'waitingPeriodHours',
+        'waitingUntil', 'status', 'convertedTxId', 'notes',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'scenarioType', 'title', 'category', 'amount',
+        'priority', 'plannedDate', 'delayDays', 'waitingPeriodHours',
+        'waitingUntil', 'status', 'convertedTxId', 'notes',
+        'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+      && data.scenarioType in ['purchase', 'unexpected', 'comparison']
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+      && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+      && data.amount is number && data.amount >= 0 && data.amount <= 100000000000
+      && data.priority in ['rendah', 'sedang', 'tinggi']
+      && data.plannedDate is string && data.plannedDate.size() <= 32
+      && data.delayDays is number && data.delayDays >= 0 && data.delayDays <= 365
+      && data.waitingPeriodHours is number && data.waitingPeriodHours >= 0 && data.waitingPeriodHours <= 720
+      && data.waitingUntil is string && data.waitingUntil.size() <= 40
+      && data.status in ['simulated', 'waiting', 'confirmed', 'cancelled']
+      && data.convertedTxId is string && data.convertedTxId.size() <= 128
+      && data.notes is string && data.notes.size() <= 300
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'studentStatus', 'cycleType',
+          'financialPeriodLabel', 'onboardingCompleted', 'actualBalance',
+          'nextIncomeDate', 'emergencyFundTarget', 'savingsGoalTarget',
+          'dailyBurnFallback', 'notificationsEnabled', 'reducedMotion',
+          'cashflowAlertThresholdDays', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /incomeSources/{sourceId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(sourceId);
+        allow list: if isOwner(userId) && isValidId(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId) && isValidId(sourceId)
+          && isValidIncomeSource(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId) && isValidId(sourceId)
+          && isValidIncomeSource(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'category', 'amount', 'receivedDate',
+            'frequency', 'nextExpectedDate', 'isReceived', 'notes', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(sourceId);
+      }
+
+      match /plannedNeeds/{needId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(needId);
+        allow list: if isOwner(userId) && isValidId(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId) && isValidId(needId)
+          && isValidPlannedNeed(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId) && isValidId(needId)
+          && isValidPlannedNeed(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'category', 'amount', 'dueDate', 'status',
+            'isObligation', 'linkedAllocationId', 'paidTransactionId', 'notes', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(needId);
+      }
+
+      match /allocations/{allocationId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(allocationId);
+        allow list: if isOwner(userId) && isValidId(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId) && isValidId(allocationId)
+          && isValidFundAllocation(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId) && isValidId(allocationId)
+          && isValidFundAllocation(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'type', 'allocatedAmount', 'targetAmount',
+            'percentage', 'goalName', 'isProtected', 'color', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(allocationId);
+      }
+
+      match /transactions/{txId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(txId);
+        allow list: if isOwner(userId) && isValidId(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId) && isValidId(txId)
+          && isValidTransaction(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId) && isValidId(txId)
+          && isValidTransaction(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'type', 'name', 'category', 'amount', 'date',
+            'linkedNeedId', 'linkedSourceId', 'linkedAllocationId', 'notes', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(txId);
+      }
+
+      match /scenarios/{scenarioId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(scenarioId);
+        allow list: if isOwner(userId) && isValidId(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId) && isValidId(scenarioId)
+          && isValidScenario(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId) && isValidId(scenarioId)
+          && isValidScenario(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'scenarioType', 'title', 'category', 'amount', 'priority',
+            'plannedDate', 'delayDays', 'waitingPeriodHours', 'waitingUntil',
+            'status', 'convertedTxId', 'notes', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(scenarioId);
+      }
+    }
+  }
+}

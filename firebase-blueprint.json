@@ -1,0 +1,180 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Profil mahasiswa, pengaturan siklus keuangan, saldo aktual, dan preferensi pengguna.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "studentStatus": { "type": "string", "maxLength": 80 },
+        "cycleType": { "type": "string", "maxLength": 60 },
+        "financialPeriodLabel": { "type": "string", "maxLength": 80 },
+        "onboardingCompleted": { "type": "boolean" },
+        "actualBalance": { "type": "number" },
+        "nextIncomeDate": { "type": "string", "maxLength": 32 },
+        "currency": { "type": "string", "maxLength": 8 },
+        "emergencyFundTarget": { "type": "number" },
+        "savingsGoalTarget": { "type": "number" },
+        "dailyBurnFallback": { "type": "number" },
+        "notificationsEnabled": { "type": "boolean" },
+        "reducedMotion": { "type": "boolean" },
+        "cashflowAlertThresholdDays": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "email",
+        "studentStatus",
+        "cycleType",
+        "financialPeriodLabel",
+        "onboardingCompleted",
+        "actualBalance",
+        "nextIncomeDate",
+        "currency",
+        "emergencyFundTarget",
+        "savingsGoalTarget",
+        "dailyBurnFallback",
+        "notificationsEnabled",
+        "reducedMotion",
+        "cashflowAlertThresholdDays",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IncomeSource": {
+      "title": "IncomeSource",
+      "description": "Sumber pemasukan mahasiswa beserta siklus dan status penerimaan.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "enum": ["Uang saku", "Beasiswa", "Freelance", "Magang", "Lainnya"], "maxLength": 40 },
+        "amount": { "type": "number" },
+        "receivedDate": { "type": "string", "maxLength": 32 },
+        "frequency": { "type": "string", "enum": ["Mingguan", "Bulanan", "Setiap beberapa bulan", "Tidak tetap", "Sekali saja"], "maxLength": 40 },
+        "nextExpectedDate": { "type": "string", "maxLength": 32 },
+        "isReceived": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "category", "amount", "receivedDate", "frequency", "nextExpectedDate", "isReceived", "notes", "createdAt", "updatedAt"]
+    },
+    "PlannedNeed": {
+      "title": "PlannedNeed",
+      "description": "Kebutuhan rutin dan kewajiban akademik yang direncanakan dalam siklus keuangan.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "category": {
+          "type": "string",
+          "enum": ["Kebutuhan rutin", "UKT", "Praktikum", "Buku dan perlengkapan kuliah", "Tugas kelompok", "Organisasi", "KKN atau kegiatan akademik lainnya", "Transportasi", "Lain-lain"],
+          "maxLength": 60
+        },
+        "amount": { "type": "number" },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["unpaid", "paid"], "maxLength": 16 },
+        "isObligation": { "type": "boolean" },
+        "linkedAllocationId": { "type": "string", "maxLength": 128 },
+        "paidTransactionId": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "category", "amount", "dueDate", "status", "isObligation", "linkedAllocationId", "paidTransactionId", "notes", "createdAt", "updatedAt"]
+    },
+    "FundAllocation": {
+      "title": "FundAllocation",
+      "description": "Alokasi dana per kategori dengan pemisahan wajib antara tabungan dan dana darurat.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 80 },
+        "type": { "type": "string", "enum": ["needs", "education", "transport", "savings", "emergency", "custom"], "maxLength": 24 },
+        "allocatedAmount": { "type": "number" },
+        "targetAmount": { "type": "number" },
+        "percentage": { "type": "number" },
+        "goalName": { "type": "string", "maxLength": 120 },
+        "isProtected": { "type": "boolean" },
+        "color": { "type": "string", "maxLength": 24 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "type", "allocatedAmount", "targetAmount", "percentage", "goalName", "isProtected", "color", "createdAt", "updatedAt"]
+    },
+    "FinancialTransaction": {
+      "title": "FinancialTransaction",
+      "description": "Transaksi pemasukan dan pengeluaran aktual yang sudah benar-benar terjadi.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["income", "expense"], "maxLength": 16 },
+        "name": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 60 },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "maxLength": 32 },
+        "linkedNeedId": { "type": "string", "maxLength": 128 },
+        "linkedSourceId": { "type": "string", "maxLength": 128 },
+        "linkedAllocationId": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "type", "name", "category", "amount", "date", "linkedNeedId", "linkedSourceId", "linkedAllocationId", "notes", "createdAt", "updatedAt"]
+    },
+    "FinancialScenario": {
+      "title": "FinancialScenario",
+      "description": "Simulasi pembelian dan kondisi tidak terduga yang terpisah dari saldo aktual.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "scenarioType": { "type": "string", "enum": ["purchase", "unexpected", "comparison"], "maxLength": 24 },
+        "title": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 60 },
+        "amount": { "type": "number" },
+        "priority": { "type": "string", "enum": ["rendah", "sedang", "tinggi"], "maxLength": 16 },
+        "plannedDate": { "type": "string", "maxLength": 32 },
+        "delayDays": { "type": "number" },
+        "waitingPeriodHours": { "type": "number" },
+        "waitingUntil": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["simulated", "waiting", "confirmed", "cancelled"], "maxLength": 20 },
+        "convertedTxId": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "scenarioType", "title", "category", "amount", "priority", "plannedDate", "delayDays", "waitingPeriodHours", "waitingUntil", "status", "convertedTxId", "notes", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Dokumen akun utama mahasiswa dan pengaturan keuangan."
+    },
+    "/users/{userId}/incomeSources/{sourceId}": {
+      "schema": { "$ref": "#/entities/IncomeSource" },
+      "description": "Daftar sumber pemasukan mahasiswa."
+    },
+    "/users/{userId}/plannedNeeds/{needId}": {
+      "schema": { "$ref": "#/entities/PlannedNeed" },
+      "description": "Daftar kebutuhan rutin dan kewajiban akademik mahasiswa."
+    },
+    "/users/{userId}/allocations/{allocationId}": {
+      "schema": { "$ref": "#/entities/FundAllocation" },
+      "description": "Alokasi dana mahasiswa termasuk tabungan dan dana darurat yang terpisah."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/FinancialTransaction" },
+      "description": "Riwayat transaksi pemasukan dan pengeluaran aktual."
+    },
+    "/users/{userId}/scenarios/{scenarioId}": {
+      "schema": { "$ref": "#/entities/FinancialScenario" },
+      "description": "Simulasi skenario keuangan dan masa tunggu."
+    }
+  }
+}

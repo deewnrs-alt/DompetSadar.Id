@@ -1,0 +1,6 @@
+{
+  "name": "DompetSadar",
+  "description": "Asisten Perencanaan dan Pengambilan Keputusan Keuangan Berbasis Siklus Pemasukan Mahasiswa",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
